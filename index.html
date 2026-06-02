@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle Financeiro Rosa</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+font-family:Arial,sans-serif;
+background:linear-gradient(180deg,#ffe6f3,#ffd1e8,#ff8ac8);
+color:#6b1747;
+min-height:100vh;
+}
+
+.hidden{display:none!important}
+
+.tela{
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:25px;
+}
+
+.box,.card{
+background:rgba(255,255,255,.88);
+border-radius:30px;
+padding:24px;
+box-shadow:0 12px 30px rgba(255,20,147,.20);
+border:1px solid rgba(255,255,255,.8);
+}
+
+.box{
+width:100%;
+max-width:430px;
+text-align:center;
+}
+
+.container{
+max-width:520px;
+margin:auto;
+padding:22px;
+min-height:100vh;
+}
+
+.logo{
+font-size:60px;
+text-align:center;
+}
+
+h1,h2{
+text-align:center;
+color:#d6007f;
+margin-top:10px;
+}
+
+.sub{
+text-align:center;
+color:#9b3b70;
+font-weight:bold;
+margin-top:8px;
+}
+
+label{
+display:block;
+margin-top:13px;
+font-weight:bold;
+color:#7a2857;
+}
+
+input,select{
+width:100%;
+padding:14px;
+margin-top:7px;
+border-radius:17px;
+border:1px solid #ff9ed0;
+background:#fff7fb;
+font-size:15px;
+}
+
+button{
+border:none;
+cursor:pointer;
+font-weight:bold;
+}
+
+.btn{
+width:100%;
+padding:15px;
+margin-top:15px;
+border-radius:20px;
+background:linear-gradient(135deg,#ff1493,#ff69b4,#ffb6df);
+color:white;
+font-size:16px;
+box-shadow:0 8px 22px rgba(255,20,147,.32);
+}
+
+.resumo{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+margin-top:15px;
+}
+
+.boxResumo{
+background:#fff0f8;
+border-radius:20px;
+padding:14px;
+text-align:center;
+border:1px solid #ffc1df;
+}
+
+.valor{
+font-size:22px;
+font-weight:bold;
+color:#d6007f;
+margin-top:5px;
+}
+
+.saldo{
+font-size:36px;
+font-weight:bold;
+text-align:center;
+color:#c90076;
+margin-top:10px;
+}
+
+.graficoBox{
+display:flex;
+justify-content:center;
+margin:18px 0;
+}
+
+.donut{
+width:160px;
+height:160px;
+border-radius:50%;
+background:conic-gradient(#22c55e 0deg,#22c55e 180deg,#fb7185 180deg,#fb7185 360deg);
+display:flex;
+align-items:center;
+justify-content:center;
+position:relative;
+box-shadow:0 0 25px rgba(255,20,147,.22);
+}
+
+.donut::after{
+content:"";
+width:98px;
+height:98px;
+background:#fff7fb;
+border-radius:50%;
+position:absolute;
+}
+
+.donutTexto{
+position:absolute;
+z-index:2;
+text-align:center;
+font-weight:bold;
+color:#c90076;
+}
+
+.filtros{
+display:flex;
+gap:8px;
+margin-top:10px;
+}
+
+.filtros button{
+flex:1;
+padding:10px;
+border-radius:14px;
+background:#fff0f8;
+color:#c90076;
+border:1px solid #ffc1df;
+}
+
+.linha{
+display:grid;
+grid-template-columns:1fr 90px 36px;
+gap:8px;
+align-items:center;
+background:#fff7fb;
+border-bottom:1px solid #ffc1df;
+padding:12px 6px;
+border-radius:14px;
+margin-top:8px;
+}
+
+.nome{
+font-weight:bold;
+color:#6b1747;
+}
+
+.info{
+font-size:12px;
+color:#9b3b70;
+margin-top:4px;
+line-height:1.4;
+}
+
+.entrada{color:#15803d;font-weight:bold;text-align:right}
+.saida{color:#be123c;font-weight:bold;text-align:right}
+
+.delete{
+background:#ff4f8b;
+color:white;
+border-radius:10px;
+padding:8px;
+}
+
+footer{
+text-align:center;
+font-size:12px;
+color:#7a2857;
+margin-top:20px;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="tela" id="login">
+  <div class="box">
+    <div class="logo">💗</div>
+    <h1>Controle Financeiro</h1>
+    <p class="sub">Organize seus gastos de forma linda e simples</p>
+
+    <label>Senha</label>
+    <input type="password" id="senha" placeholder="Digite a senha">
+
+    <button class="btn" onclick="entrar()">Entrar</button>
+  </div>
+</div>
+
+<div class="container hidden" id="app">
+
+  <div class="logo">💸</div>
+  <h1>Controle Financeiro Rosa</h1>
+  <p class="sub">Entradas, gastos, lugares e saldo automático</p>
+
+  <div class="card">
+    <h2>Saldo atual</h2>
+    <div class="saldo" id="saldo">R$0,00</div>
+
+    <div class="graficoBox">
+      <div class="donut" id="donut">
+        <div class="donutTexto" id="donutTexto">0%<br>entrada</div>
+      </div>
+    </div>
+
+    <div class="resumo">
+      <div class="boxResumo">
+        <div>Entrou</div>
+        <div class="valor" id="totalEntrada">R$0,00</div>
+      </div>
+
+      <div class="boxResumo">
+        <div>Gastou</div>
+        <div class="valor" id="totalSaida">R$0,00</div>
+      </div>
+
+      <div class="boxResumo">
+        <div>Registros</div>
+        <div class="valor" id="qtd">0</div>
+      </div>
+
+      <div class="boxResumo">
+        <div>Maior gasto</div>
+        <div class="valor" id="maiorGasto">R$0,00</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Nova movimentação</h2>
+
+    <label>Tipo</label>
+    <select id="tipo">
+      <option value="saida">Gasto</option>
+      <option value="entrada">Entrada</option>
+    </select>
+
+    <label>Com o que gastou / recebeu?</label>
+    <input type="text" id="descricao" placeholder="Ex: mercado, bala, pix cliente...">
+
+    <label>Quanto?</label>
+    <input type="number" id="valor" placeholder="Ex: 25.90">
+
+    <label>Data</label>
+    <input type="date" id="data">
+
+    <label>Onde gastou / recebeu?</label>
+    <input type="text" id="local" placeholder="Ex: farmácia, mercado, Pix, loja...">
+
+    <button class="btn" onclick="adicionar()">Salvar</button>
+  </div>
+
+  <div class="card">
+    <h2>Histórico</h2>
+
+    <div class="filtros">
+      <button onclick="filtro='tudo'; atualizar()">Tudo</button>
+      <button onclick="filtro='entrada'; atualizar()">Entradas</button>
+      <button onclick="filtro='saida'; atualizar()">Gastos</button>
+    </div>
+
+    <div id="lista"></div>
+  </div>
+
+  <footer>Controle Financeiro Rosa 💗</footer>
+</div>
+
+<script>
+let movimentos = JSON.parse(localStorage.getItem("financeiroRosa")) || [];
+let filtro = "tudo";
+
+function entrar(){
+  let senha = document.getElementById("senha").value;
+
+  if(senha === "chocolate333"){
+    document.getElementById("login").style.display = "none";
+    document.getElementById("app").classList.remove("hidden");
+    atualizar();
+  }else{
+    alert("Senha incorreta.");
+  }
+}
+
+function dinheiro(v){
+  return Number(v).toLocaleString("pt-BR", {
+    style:"currency",
+    currency:"BRL"
+  });
+}
+
+function salvar(){
+  localStorage.setItem("financeiroRosa", JSON.stringify(movimentos));
+}
+
+function adicionar(){
+  let tipo = document.getElementById("tipo").value;
+  let descricao = document.getElementById("descricao").value;
+  let valor = Number(document.getElementById("valor").value);
+  let data = document.getElementById("data").value;
+  let local = document.getElementById("local").value;
+
+  if(!descricao || !valor || !data){
+    alert("Preencha descrição, valor e data.");
+    return;
+  }
+
+  movimentos.push({
+    tipo,
+    descricao,
+    valor,
+    data,
+    local
+  });
+
+  salvar();
+
+  document.getElementById("descricao").value="";
+  document.getElementById("valor").value="";
+  document.getElementById("data").value="";
+  document.getElementById("local").value="";
+
+  atualizar();
+}
+
+function excluir(index){
+  if(confirm("Excluir esse registro?")){
+    movimentos.splice(index,1);
+    salvar();
+    atualizar();
+  }
+}
+
+function atualizarResumo(){
+  let entradas = movimentos
+    .filter(m=>m.tipo==="entrada")
+    .reduce((s,m)=>s+m.valor,0);
+
+  let saidas = movimentos
+    .filter(m=>m.tipo==="saida")
+    .reduce((s,m)=>s+m.valor,0);
+
+  let saldo = entradas - saidas;
+
+  let maior = movimentos
+    .filter(m=>m.tipo==="saida")
+    .reduce((max,m)=>m.valor > max ? m.valor : max,0);
+
+  document.getElementById("saldo").innerText = dinheiro(saldo);
+  document.getElementById("totalEntrada").innerText = dinheiro(entradas);
+  document.getElementById("totalSaida").innerText = dinheiro(saidas);
+  document.getElementById("qtd").innerText = movimentos.length;
+  document.getElementById("maiorGasto").innerText = dinheiro(maior);
+
+  let total = entradas + saidas;
+  let graus = total === 0 ? 0 : (entradas / total) * 360;
+  let porcentagem = total === 0 ? 0 : Math.round((entradas / total) * 100);
+
+  document.getElementById("donut").style.background =
+  `conic-gradient(#22c55e 0deg,#22c55e ${graus}deg,#fb7185 ${graus}deg,#fb7185 360deg)`;
+
+  document.getElementById("donutTexto").innerHTML =
+  `${porcentagem}%<br>entrada`;
+}
+
+function atualizarLista(){
+  let lista = document.getElementById("lista");
+  lista.innerHTML = "";
+
+  let filtrados = movimentos
+    .map((m,i)=>({...m,index:i}))
+    .filter(m=>filtro==="tudo" || m.tipo===filtro)
+    .reverse();
+
+  if(filtrados.length === 0){
+    lista.innerHTML = "<p class='sub'>Nada anotado ainda.</p>";
+    return;
+  }
+
+  filtrados.forEach(m=>{
+    lista.innerHTML += `
+      <div class="linha">
+        <div>
+          <div class="nome">${m.descricao}</div>
+          <div class="info">
+            Data: ${m.data}<br>
+            Local: ${m.local || "-"}
+          </div>
+        </div>
+
+        <div class="${m.tipo === "entrada" ? "entrada" : "saida"}">
+          ${m.tipo === "entrada" ? "+" : "-"} ${dinheiro(m.valor)}
+        </div>
+
+        <button class="delete" onclick="excluir(${m.index})">x</button>
+      </div>
+    `;
+  });
+}
+
+function atualizar(){
+  atualizarResumo();
+  atualizarLista();
+}
+</script>
+
+</body>
+</html>
